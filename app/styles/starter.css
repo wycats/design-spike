@@ -1,0 +1,440 @@
+/* =========================
+   0) Design Tokens (OKLCH)
+   ========================= */
+
+/* Smoothly animatable tokens */
+@property --hue {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 270;
+}
+
+@property --chroma {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0.14;
+}
+
+/* Core hue & chroma (you can set [data-hue], [data-chroma] on the root) */
+:root {
+  --hue: 270; /* user-specified; override via [data-hue="298"] etc. */
+  --chroma: 0.14; /* 0–0.37 typical; adjust saturation feel */
+
+  /* Elevation/lightness ladder (tune once, used everywhere) */
+  --l-1: 0.99; /* base canvas */
+  --l-2: 0.96; /* sunken */
+  --l-3: 0.93; /* card */
+  --l-4: 0.88; /* raised */
+  --l-5: 0.83; /* overlay */
+
+  /* Foreground ladder for contrast on each elevation */
+  --fg-1: 0.2;
+  --fg-2: 0.22;
+  --fg-3: 0.24;
+  --fg-4: 0.27;
+  --fg-5: 0.3;
+
+  /* Accent ladder derived from hue */
+  --accent-9: oklch(60% var(--chroma) var(--hue));
+  --accent-10: oklch(55% calc(var(--chroma) + 0.03) var(--hue));
+  --accent-11: oklch(50% calc(var(--chroma) + 0.06) var(--hue));
+  --accent-12: oklch(42% calc(var(--chroma) + 0.08) var(--hue));
+
+  /* Surfaces by elevation */
+  --surface-1: oklch(var(--l-1) 0 0deg);
+  --surface-2: oklch(var(--l-2) 0 0deg);
+  --surface-3: oklch(var(--l-3) 0 0deg);
+  --surface-4: oklch(var(--l-4) 0 0deg);
+  --surface-5: oklch(var(--l-5) 0 0deg);
+
+  /* Text colors paired to surfaces */
+  --text-1: oklch(var(--fg-1) 0 0deg);
+  --text-2: oklch(var(--fg-2) 0 0deg);
+  --text-3: oklch(var(--fg-3) 0 0deg);
+  --text-4: oklch(var(--fg-4) 0 0deg);
+  --text-5: oklch(var(--fg-5) 0 0deg);
+
+  /* Borders & radii */
+  --border: oklch(86% 0 0deg);
+  --radius-s: 0.375rem;
+  --radius-m: 0.625rem;
+  --radius-l: 1rem;
+  --radius-xl: 1.5rem;
+
+  /* Shadows: soft + subtle, tuned for OKLCH backgrounds */
+  --shadow-1: 0 1px 1.5px rgba(0, 0, 0, 0.06), 0 1px 6px rgba(0, 0, 0, 0.04);
+  --shadow-2: 0 2px 8px rgba(0, 0, 0, 0.08), 0 8px 24px rgba(0, 0, 0, 0.06);
+  --shadow-3: 0 8px 28px rgba(0, 0, 0, 0.1), 0 16px 48px rgba(0, 0, 0, 0.08);
+
+  /* Focus ring */
+  --focus: color-mix(in oklch, var(--accent-11) 70%, white);
+
+  /* Utopia-like type scale (tweak once) */
+  --step--2: clamp(0.72rem, calc(0.7rem + 0.2vw), 0.78rem);
+  --step--1: clamp(0.84rem, calc(0.8rem + 0.3vw), 0.95rem);
+  --step-0: clamp(1rem, calc(0.96rem + 0.45vw), 1.12rem);
+  --step-1: clamp(1.2rem, calc(1.08rem + 0.7vw), 1.34rem);
+  --step-2: clamp(1.44rem, calc(1.22rem + 1vw), 1.62rem);
+  --step-3: clamp(1.73rem, calc(1.38rem + 1.35vw), 1.96rem);
+  --step-4: clamp(2.07rem, calc(1.54rem + 1.8vw), 2.35rem);
+
+  /* Utopia-like space scale with pairs */
+  --space-2xs: clamp(0.25rem, 0.22rem + 0.2vw, 0.4rem);
+  --space-xs: clamp(0.375rem, 0.32rem + 0.3vw, 0.6rem);
+  --space-s: clamp(0.5rem, 0.44rem + 0.4vw, 0.8rem);
+  --space-m: clamp(0.75rem, 0.64rem + 0.6vw, 1.2rem);
+  --space-l: clamp(1rem, 0.88rem + 0.8vw, 1.6rem);
+  --space-xl: clamp(1.5rem, 1.32rem + 1.2vw, 2.4rem);
+  --space-2xl: clamp(2rem, 1.76rem + 1.6vw, 3.2rem);
+  --space-3xl: clamp(3rem, 2.64rem + 2.4vw, 4.8rem);
+
+  /* Pairs (for gaps & vertical rhythm) */
+  --space-s-m: clamp(var(--space-s), 1vw, var(--space-m));
+  --space-m-l: clamp(var(--space-m), 2vw, var(--space-l));
+  --space-l-xl: clamp(var(--space-l), 3vw, var(--space-xl));
+
+  /* Max readable width */
+  --measure: 68ch;
+}
+
+/* Dark mode: invert lightness ladders (simple, tweak if you prefer) */
+:root[data-theme='dark'] {
+  --l-1: 0.17;
+  --l-2: 0.2;
+  --l-3: 0.23;
+  --l-4: 0.26;
+  --l-5: 0.3;
+  --fg-1: 0.92;
+  --fg-2: 0.9;
+  --fg-3: 0.88;
+  --fg-4: 0.86;
+  --fg-5: 0.84;
+  --border: oklch(34% 0 0deg);
+}
+
+/* Quick hue/chroma overrides via data attributes */
+:root[data-hue] {
+  --hue: attr(data-hue number);
+}
+
+:root[data-chroma] {
+  --chroma: attr(data-chroma number);
+}
+
+/* =========================
+   1) Base / Reset
+   ========================= */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+html {
+  color-scheme: light dark;
+}
+
+body {
+  margin: 0;
+  font:
+    400 var(--step-0) / 1.5 ui-sans-serif,
+    system-ui,
+    -apple-system,
+    Segoe UI,
+    Roboto,
+    Inter,
+    'Helvetica Neue',
+    Arial,
+    'Noto Sans',
+    'Apple Color Emoji',
+    'Segoe UI Emoji';
+  background: var(--surface-1);
+  color: var(--text-1);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizelegibility;
+}
+
+img,
+svg,
+video,
+canvas {
+  max-width: 100%;
+  height: auto;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Headings using the scale */
+h1 {
+  font-size: var(--step-4);
+  line-height: 1.1;
+  margin: 0 0 var(--space-m);
+}
+
+h2 {
+  font-size: var(--step-3);
+  line-height: 1.15;
+  margin: var(--space-l) 0 var(--space-s);
+}
+
+h3 {
+  font-size: var(--step-2);
+  line-height: 1.2;
+  margin: var(--space-m) 0 var(--space-xs);
+}
+
+p {
+  margin: 0 0 var(--space-s);
+  max-width: var(--measure);
+}
+
+/* =========================
+   2) Utilities (atoms)
+   ========================= */
+.u-surface-2 {
+  background: var(--surface-2);
+  color: var(--text-2);
+}
+
+.u-surface-3 {
+  background: var(--surface-3);
+  color: var(--text-3);
+}
+
+.u-surface-4 {
+  background: var(--surface-4);
+  color: var(--text-4);
+}
+
+.u-surface-5 {
+  background: var(--surface-5);
+  color: var(--text-5);
+}
+
+.u-border {
+  border: 1px solid var(--border);
+}
+
+.u-radius-s {
+  border-radius: var(--radius-s);
+}
+
+.u-radius-m {
+  border-radius: var(--radius-m);
+}
+
+.u-radius-l {
+  border-radius: var(--radius-l);
+}
+
+.u-pad-s {
+  padding: var(--space-s);
+}
+
+.u-pad-m {
+  padding: var(--space-m);
+}
+
+.u-pad-l {
+  padding: var(--space-l);
+}
+
+.u-gap-s {
+  gap: var(--space-s);
+}
+
+.u-gap-m {
+  gap: var(--space-m);
+}
+
+.u-gap-l {
+  gap: var(--space-l);
+}
+
+.u-shadow-1 {
+  box-shadow: var(--shadow-1);
+}
+
+.u-shadow-2 {
+  box-shadow: var(--shadow-2);
+}
+
+.u-shadow-3 {
+  box-shadow: var(--shadow-3);
+}
+
+.u-accent {
+  color: var(--accent-11);
+}
+
+.u-muted {
+  color: color-mix(in oklch, var(--text-1) 70%, transparent);
+}
+
+/* =========================
+   3) Tiny Components
+   ========================= */
+.btn {
+  --bg-base: var(--accent-10);
+  --fg-base: oklch(98% 0 0deg);
+  --bg-hover-base: var(--accent-11);
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.55rem 0.9rem;
+  border: 1px solid color-mix(in oklch, var(--bg-base) 60%, black);
+  background: var(--bg-base);
+  color: var(--fg-base);
+  border-radius: var(--radius-m);
+  box-shadow: var(--shadow-1);
+  text-decoration: none;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    box-shadow 0.15s ease,
+    translate 0.05s;
+}
+
+.btn:hover {
+  background: var(--bg-hover-base);
+}
+
+.btn:active {
+  translate: 0 1px;
+  box-shadow: var(--shadow-1);
+}
+
+.btn.ghost {
+  --bg-base: transparent;
+  --fg-base: var(--accent-11);
+
+  border-color: color-mix(in oklch, var(--accent-11) 40%, var(--border));
+  color: var(--fg-base);
+  background:
+    linear-gradient(transparent, transparent) padding-box,
+    linear-gradient(to bottom, var(--border), transparent 40%) border-box;
+}
+
+.btn.inverse {
+  --bg-base: var(--surface-5);
+  --fg-base: var(--text-5);
+}
+
+/* Card */
+.card {
+  background: var(--surface-3);
+  color: var(--text-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-l);
+  padding: var(--space-m);
+  box-shadow: var(--shadow-1);
+}
+
+/* Chips */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5ch;
+  padding: 0.25rem 0.55rem;
+  background: color-mix(in oklch, var(--accent-10) 15%, var(--surface-2));
+  color: color-mix(in oklch, var(--accent-11) 65%, var(--text-2));
+  border: 1px solid color-mix(in oklch, var(--accent-11) 35%, var(--border));
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+/* =========================
+   4) Layout Primitives
+   ========================= */
+
+/* Shelf: single row, no wrap */
+.shelf {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--space-s);
+  overflow-x: auto;
+  padding-block: 0.125rem;
+}
+
+/* Bookcase: multiple shelves; each row distributes tiles (row-justified) */
+.bookcase {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-s-m);
+  align-items: stretch;
+
+  /* Each child grows to fill its current row evenly */
+}
+
+.bookcase > * {
+  flex: 1 1 clamp(14rem, 28cqi, 22rem); /* adjust -- shelf min/max */
+}
+
+/* Library: column-aligned grid of equal tiles across rows */
+.library {
+  display: grid;
+  gap: var(--space-s-m);
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+}
+
+/* Switcher: switch shelf→stack based on inline size via container queries */
+.switcher {
+  --switch: 42rem; /* breakpoint you can tune or compute */
+
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-s-m);
+  container-type: inline-size;
+}
+
+.switcher > * {
+  flex: 1 1 calc((var(--switch) - 100%) * 999);
+}
+
+/* When container < --switch, items wrap vertically (stack). When larger, they line up horizontally. */
+
+/* Stack: vertical flow with rational rhythm */
+.stack > * + * {
+  margin-block-start: var(--space-s-m);
+}
+
+/* Cluster: center a run of inline items with wrapping */
+.cluster {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-s);
+}
+
+/* Wrapper / content measure */
+.wrapper {
+  width: min(100% - 2rem, 1200px);
+  margin-inline: auto;
+}
+
+/* =========================
+   5) Helpers to demo hue
+   ========================= */
+:root.demo-blue {
+  --hue: 235;
+  --chroma: 0.13;
+}
+
+:root.demo-brand {
+  --hue: 298;
+  --chroma: 0.21;
+}

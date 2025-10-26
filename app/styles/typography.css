@@ -1,0 +1,204 @@
+@import '@fontsource-variable/recursive/index.css';
+
+/* 2) Global font tokens + stable numeric features */
+:root {
+  --font-sans:
+    'Recursive Variable', system-ui, -apple-system, 'Segoe UI', 'Inter',
+    'Arial', sans-serif;
+  --font-mono:
+    'Recursive Variable', ui-monospace, 'SFMono-Regular', 'Menlo', 'Consolas',
+    monospace;
+
+  /* Preferred base axis values (tweak once for your “voice”) */
+  --wght: 430; /* 300–1000; 430–460 is a nice UI normal */
+  --casl: 0.25; /* 0–1; subtle friendliness */
+  --slnt: 0; /* 0 or slight negative for italic-like flavor (e.g., -6) */
+  --mono: 0; /* 0 = Sans, 1 = Mono */
+
+  /* Emphasis variants that DON'T change metrics width */
+  --casl-emph: 0.55; /* bump casualness for emphasis */
+  --slnt-emph: -6; /* tasteful slant for emphasis */
+  --casl-quiet: 0; /* more sober tone */
+  --wght-strong: 560; /* optional heavier text when you can accept minor reflow */
+}
+
+/* Keep browsers from faking styles */
+* {
+  font-synthesis-weight: none;
+  font-synthesis-style: none;
+}
+
+/* Stable numeric rendering across the UI */
+html {
+  font-feature-settings:
+    'tnum' 1,
+    'lnum' 1,
+    'zero' 1;
+}
+
+.num,
+code,
+pre,
+kbd,
+samp {
+  font-variant-numeric: tabular-nums lining-nums slashed-zero;
+}
+
+/* 3) Base stacks */
+body {
+  font-family: var(--font-sans);
+  font-variation-settings:
+    'wght' var(--wght),
+    'CASL' var(--casl),
+    'slnt' var(--slnt),
+    'MONO' 0;
+}
+
+/* Mono context (uses same family; flips MONO axis = metric harmony) */
+code,
+pre,
+kbd,
+samp,
+.mono {
+  font-family: var(--font-mono);
+  font-variation-settings:
+    'wght' 420,
+    'CASL' 0,
+    'slnt' 0,
+    'MONO' 1;
+  font-size: 0.95em;
+}
+
+/* 4) No-reflow emphasis utilities (change tone, not width) */
+.u-type-emph {
+  font-variation-settings:
+    'wght' var(--wght),
+    'CASL' var(--casl-emph),
+    'slnt' var(--slnt-emph),
+    'MONO' 0;
+}
+
+.u-type-quiet {
+  font-variation-settings:
+    'wght' var(--wght),
+    'CASL' var(--casl-quiet),
+    'slnt' 0,
+    'MONO' 0;
+}
+
+/* Optional: stronger emphasis (accepts small reflow if needed) */
+.u-type-strong {
+  font-variation-settings:
+    'wght' var(--wght-strong),
+    'CASL' var(--casl),
+    'slnt' 0,
+    'MONO' 0;
+}
+
+/* 5) Practical presets for UI elements */
+.button-text {
+  font-variation-settings:
+    'wght' 520,
+    'CASL' 0.3,
+    'slnt' 0,
+    'MONO' 0;
+  letter-spacing: 0.005em;
+}
+
+.nav-label {
+  font-variation-settings:
+    'wght' 470,
+    'CASL' 0.15,
+    'slnt' 0,
+    'MONO' 0;
+  letter-spacing: 0.01em;
+}
+
+.badge-text {
+  font-variation-settings:
+    'wght' 560,
+    'CASL' 0.25,
+    'slnt' 0,
+    'MONO' 0;
+  letter-spacing: 0.02em;
+}
+
+.form-label {
+  font-variation-settings:
+    'wght' 480,
+    'CASL' 0.1,
+    'slnt' 0,
+    'MONO' 0;
+}
+
+.help-text {
+  font-variation-settings:
+    'wght' 420,
+    'CASL' 0,
+    'slnt' 0,
+    'MONO' 0;
+  opacity: 0.85;
+}
+
+/* 6) Headings that feel lively without shifting layout */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-sans);
+  letter-spacing: -0.005em;
+}
+
+h1 {
+  font-variation-settings:
+    'wght' 640,
+    'CASL' 0.35,
+    'slnt' 0,
+    'MONO' 0;
+}
+
+h2 {
+  font-variation-settings:
+    'wght' 580,
+    'CASL' 0.3,
+    'slnt' 0,
+    'MONO' 0;
+}
+
+h3 {
+  font-variation-settings:
+    'wght' 540,
+    'CASL' 0.28,
+    'slnt' 0,
+    'MONO' 0;
+}
+
+/* 7) Safety: fall back cleanly if var fonts unsupported */
+@supports not (font-variation-settings: normal) {
+  :root {
+    --font-sans: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  body,
+  h1,
+  h2,
+  h3,
+  .button-text,
+  .nav-label,
+  .badge-text,
+  .form-label,
+  .help-text {
+    font-family: var(--font-sans);
+  }
+
+  code,
+  pre,
+  kbd,
+  samp,
+  .mono {
+    font-family: var(--font-mono);
+  }
+}

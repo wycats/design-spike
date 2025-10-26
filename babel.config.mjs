@@ -1,18 +1,13 @@
-const {
-  babelCompatSupport,
-  templateCompatSupport,
-} = require('@embroider/compat/babel');
+import { buildMacros } from '@embroider/macros/babel';
+import * as scopedCSS from 'ember-scoped-css/build';
+import { createRequire } from 'node:module';
 
-module.exports = {
+const require = createRequire(import.meta.url);
+const macros = buildMacros({});
+
+export default {
   plugins: [
-    [
-      '@babel/plugin-transform-typescript',
-      {
-        allExtensions: true,
-        onlyRemoveTypeImports: true,
-        allowDeclareFields: true,
-      },
-    ],
+    ['@babel/plugin-transform-typescript', { allowDeclareFields: true }],
     [
       'babel-plugin-ember-template-compilation',
       {
@@ -22,7 +17,7 @@ module.exports = {
           'ember-cli-htmlbars-inline-precompile',
           'htmlbars-inline-precompile',
         ],
-        transforms: [...templateCompatSupport()],
+        transforms: [scopedCSS.templatePlugin({})],
       },
     ],
     [
@@ -36,12 +31,12 @@ module.exports = {
     [
       '@babel/plugin-transform-runtime',
       {
-        absoluteRuntime: __dirname,
+        absoluteRuntime: import.meta.dirname,
         useESModules: true,
         regenerator: false,
       },
     ],
-    ...babelCompatSupport(),
+    ...macros.babelMacros,
   ],
 
   generatorOpts: {
